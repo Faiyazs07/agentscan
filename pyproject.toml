@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentscan"
+version = "0.0.1"
+description = "Scan AI coding-agent instruction files and MCP configs for prompt injection, leaked secrets and risky commands"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+
+[project.scripts]
+agentscan = "agentscan.cli:main"
+
+[tool.setuptools]
+packages = ["agentscan"]
