@@ -29,7 +29,11 @@ def find_targets(root):
 def scan_path(root):
     findings = []
     for p in find_targets(root):
-        text = p.read_text(encoding="utf-8", errors="replace")
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            print(f"agentscan: skipping {p}: {exc.strerror or exc}", file=sys.stderr)
+            continue
         fn = scan_mcp_config if p.name in MCP_FILES else scan_text
         findings.extend(fn(str(p), text))
     return findings
