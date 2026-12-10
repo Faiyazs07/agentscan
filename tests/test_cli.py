@@ -54,3 +54,10 @@ def test_unreadable_file_is_skipped_not_fatal(tmp_path, capsys, monkeypatch):
     f = scan_path(tmp_path)
     assert [x.path.endswith("AGENTS.md") for x in f] == [True]
     assert "skipping" in capsys.readouterr().err
+
+
+def test_list_rules_prints_every_rule(capsys):
+    from agentscan.registry import RULES
+    assert main(["--list-rules"]) == 0
+    out = capsys.readouterr().out
+    assert all(r.id in out for r in RULES)

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .registry import RULES
 from .rules import scan_mcp_config, scan_text
 
 INSTRUCTION_FILES = {"CLAUDE.md", "AGENTS.md", ".cursorrules", "GEMINI.md", "copilot-instructions.md"}
@@ -44,7 +45,12 @@ def main(argv=None):
     ap.add_argument("path", nargs="?", default=".")
     ap.add_argument("--version", action="version", version=f"agentscan {__version__}")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("--list-rules", action="store_true", help="print every rule and exit")
     args = ap.parse_args(argv)
+    if args.list_rules:
+        for r in RULES:
+            print(f"{r.id}  {r.severity:<6}  {r.name:<24}  {r.description}")
+        return 0
     findings = scan_path(args.path)
     if args.json:
         print(json.dumps([f.__dict__ for f in findings], indent=2))
