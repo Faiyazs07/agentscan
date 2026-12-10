@@ -31,3 +31,11 @@ def test_detects_google_api_key():
 
 def test_ignores_non_google_api_key():
     assert rules_for("key=AIza" + "B" * 10) == []
+
+
+def test_detects_huggingface_token():
+    assert rules_for("HF_TOKEN=hf_" + "c" * 34) == ["secret/huggingface-token"]
+
+
+def test_ignores_non_huggingface_token():
+    assert rules_for("see hf_hub_download docs") == []

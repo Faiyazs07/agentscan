@@ -22,6 +22,7 @@ RULES = [
     Rule("AS006", "secret/slack-token", "high", "Slack bot, user or app token"),
     Rule("AS007", "secret/stripe-live-key", "high", "Stripe live secret or restricted key"),
     Rule("AS008", "secret/google-api-key", "high", "Google API key"),
+    Rule("AS009", "secret/huggingface-token", "high", "Hugging Face access token"),
     Rule("AS100", "prompt-injection", "high", "Instruction that overrides, hides or exfiltrates"),
     Rule("AS200", "risky-command", "medium", "Download piped to a shell, or delete from root"),
     Rule("AS300", "mcp/inline-secret", "high", "MCP server env var holds a literal secret"),

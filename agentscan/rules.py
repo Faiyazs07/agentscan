@@ -31,6 +31,7 @@ SECRET_PATTERNS = {
     "slack-token": re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),
     "stripe-live-key": re.compile(r"\b(?:sk|rk)_live_[0-9A-Za-z]{24,}\b"),
     "google-api-key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    "huggingface-token": re.compile(r"\bhf_[A-Za-z0-9]{34,}\b"),
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
 
