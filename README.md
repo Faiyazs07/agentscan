@@ -23,12 +23,16 @@ agentscan path/to/repo          # human-readable output
 agentscan path/to/repo --json   # machine-readable output
 ```
 
+Each finding is printed as `path:line:col: [severity] rule: message`.
 Exit code is 1 when any high-severity finding is present, so it can fail a CI job.
 
 ## Development
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
+
 ```bash
-pip install -e . pytest
+pip install -e . pytest ruff
+ruff check .
 pytest -q
 ```
 
