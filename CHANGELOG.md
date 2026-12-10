@@ -8,9 +8,10 @@ All notable changes are listed here. The format follows
 ### Added
 - `--version` flag
 - Column numbers in findings (`path:line:col`)
-- Lint (ruff) and a Python 3.9–3.13 CI matrix
+- Lint (ruff) and a Python 3.10–3.13 CI matrix
 
 ### Changed
+- Minimum Python is now 3.10 (3.9 is end-of-life and no longer on GitHub runners)
 - Directory walk prunes `node_modules`, `.git` and virtualenvs instead of filtering afterwards
 - Output order is sorted and deterministic
 
