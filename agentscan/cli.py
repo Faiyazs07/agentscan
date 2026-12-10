@@ -1,6 +1,7 @@
 """Command-line entry point: agentscan [PATH]"""
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -17,11 +18,12 @@ def find_targets(root):
     if root.is_file():
         yield root
         return
-    for p in root.rglob("*"):
-        if any(part in SKIP_DIRS for part in p.parts):
-            continue
-        if p.is_file() and (p.name in INSTRUCTION_FILES or p.name in MCP_FILES):
-            yield p
+    for dirpath, dirnames, filenames in os.walk(root):
+        # Prune in place so os.walk never descends into skipped directories.
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            if name in INSTRUCTION_FILES or name in MCP_FILES:
+                yield Path(dirpath) / name
 
 
 def scan_path(root):
