@@ -16,6 +16,7 @@ All notable changes are listed here. The format follows
 - Output order is sorted and deterministic
 
 ### Fixed
+- Anthropic keys were reported twice (also matched the OpenAI pattern)
 - An unreadable file is skipped with a warning instead of aborting the scan
 
 ## [0.0.1]
