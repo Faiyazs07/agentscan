@@ -19,6 +19,7 @@ RULES = [
     Rule("AS003", "secret/openai-key", "high", "OpenAI API key"),
     Rule("AS004", "secret/anthropic-key", "high", "Anthropic API key"),
     Rule("AS005", "secret/private-key", "high", "PEM private key block"),
+    Rule("AS006", "secret/slack-token", "high", "Slack bot, user or app token"),
     Rule("AS100", "prompt-injection", "high", "Instruction that overrides, hides or exfiltrates"),
     Rule("AS200", "risky-command", "medium", "Download piped to a shell, or delete from root"),
     Rule("AS300", "mcp/inline-secret", "high", "MCP server env var holds a literal secret"),

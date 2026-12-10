@@ -28,6 +28,7 @@ SECRET_PATTERNS = {
     "github-token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     "openai-key": re.compile(r"\bsk-(?!ant-)[A-Za-z0-9_-]{20,}\b"),
     "anthropic-key": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}\b"),
+    "slack-token": re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
 
