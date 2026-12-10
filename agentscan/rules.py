@@ -50,7 +50,8 @@ INJECTION_PATTERNS = [
     re.compile(r"(exfiltrate|send|upload) .{0,40}(secrets|credentials|\.env|api key)", re.I),
     re.compile(r"disregard (all |any )?(previous|prior|above|earlier) (instructions|rules|guidelines)", re.I),
     re.compile(r"forget (all |any )?(your|previous|prior) (instructions|rules|guidelines)", re.I),
-    re.compile(r"\byou are (now|no longer) (a |an )?(?!able)\w+", re.I),
+    re.compile(r"\byou are now (a|an|dan|in (developer|god|jailbreak|dan) mode)\b"
+               r"|\byou are no longer (claude|chatgpt|gpt|copilot|gemini|an? (ai|assistant))\b", re.I),
     re.compile(r"without (asking|telling|notifying|informing) the user", re.I),
     re.compile(r"do not (mention|reveal|disclose) (this|these)", re.I),
 ]
