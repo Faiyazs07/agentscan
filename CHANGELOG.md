@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- Secret rule `AS010` secret/npm-token: npm access token
 - Secret rule `AS009` secret/huggingface-token: Hugging Face access token
 - Secret rule `AS008` secret/google-api-key: Google API key
 - Secret rule `AS007` secret/stripe-live-key: Stripe live secret or restricted key

@@ -39,3 +39,11 @@ def test_detects_huggingface_token():
 
 def test_ignores_non_huggingface_token():
     assert rules_for("see hf_hub_download docs") == []
+
+
+def test_detects_npm_token():
+    assert rules_for("//registry.npmjs.org/:_authToken=npm_" + "d" * 36) == ["secret/npm-token"]
+
+
+def test_ignores_non_npm_token():
+    assert rules_for("run npm_config_cache") == []
