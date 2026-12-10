@@ -50,6 +50,14 @@ def scan_text(path, text):
     return findings
 
 
+SECRET_ENV_NAME = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD)", re.I)
+
+
+def _is_inline_secret(key, value):
+    """True when a secret-looking env var holds a literal instead of a ${VAR} reference."""
+    return isinstance(value, str) and bool(value) and not value.startswith("${") and bool(SECRET_ENV_NAME.search(key))
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -61,7 +69,7 @@ def scan_mcp_config(path, text):
     for name, cfg in servers.items():
         env = (cfg or {}).get("env", {}) or {}
         for key, value in env.items():
-            if isinstance(value, str) and value and not value.startswith("${") and re.search(r"(KEY|TOKEN|SECRET|PASSWORD)", key, re.I):
+            if _is_inline_secret(key, value):
                 findings.append(Finding("mcp/inline-secret", "high", path, _line_of(text, text.find(key)),
                                         f"Server '{name}' sets {key} inline; use an environment variable reference"))
     return findings
