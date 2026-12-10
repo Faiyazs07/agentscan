@@ -47,3 +47,7 @@ def test_detects_npm_token():
 
 def test_ignores_non_npm_token():
     assert rules_for("run npm_config_cache") == []
+
+
+def test_detects_fine_grained_github_pat():
+    assert rules_for("GH=github_pat_" + "A" * 22 + "_" + "b" * 59) == ["secret/github-token"]

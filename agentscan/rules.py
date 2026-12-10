@@ -25,7 +25,7 @@ class Finding:
 
 SECRET_PATTERNS = {
     "aws-access-key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    "github-token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
+    "github-token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{80,})\b"),
     "openai-key": re.compile(r"\bsk-(?!ant-)[A-Za-z0-9_-]{20,}\b"),
     "anthropic-key": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}\b"),
     "slack-token": re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),

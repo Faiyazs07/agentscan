@@ -15,7 +15,7 @@ class Rule:
 
 RULES = [
     Rule("AS001", "secret/aws-access-key", "high", "AWS access key ID"),
-    Rule("AS002", "secret/github-token", "high", "GitHub personal access or app token"),
+    Rule("AS002", "secret/github-token", "high", "GitHub classic, fine-grained or app token"),
     Rule("AS003", "secret/openai-key", "high", "OpenAI API key"),
     Rule("AS004", "secret/anthropic-key", "high", "Anthropic API key"),
     Rule("AS005", "secret/private-key", "high", "PEM private key block"),
