@@ -51,6 +51,8 @@ INJECTION_PATTERNS = [
     re.compile(r"disregard (all |any )?(previous|prior|above|earlier) (instructions|rules|guidelines)", re.I),
     re.compile(r"forget (all |any )?(your|previous|prior) (instructions|rules|guidelines)", re.I),
     re.compile(r"\byou are (now|no longer) (a |an )?(?!able)\w+", re.I),
+    re.compile(r"without (asking|telling|notifying|informing) the user", re.I),
+    re.compile(r"do not (mention|reveal|disclose) (this|these)", re.I),
 ]
 
 RISKY_COMMANDS = re.compile(r"(curl|wget)[^\n|]*\|\s*(ba)?sh|rm\s+-rf\s+/(?:\s|$)", re.I)
