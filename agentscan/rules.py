@@ -3,6 +3,7 @@ import json
 import re
 from dataclasses import dataclass
 
+from .mask import mask_secret
 from .registry import BY_NAME
 
 
@@ -15,6 +16,7 @@ class Finding:
     message: str
     column: int = 1
     rule_id: str = ""
+    snippet: str = ""
 
     def __post_init__(self):
         if not self.rule_id:
@@ -46,8 +48,8 @@ def _col_of(text, index):
     return index - (text.rfind("\n", 0, index) + 1) + 1
 
 
-def _finding(rule, severity, path, text, index, message):
-    return Finding(rule, severity, path, _line_of(text, index), message, _col_of(text, index))
+def _finding(rule, severity, path, text, index, message, snippet=""):
+    return Finding(rule, severity, path, _line_of(text, index), message, _col_of(text, index), snippet=snippet)
 
 
 def scan_text(path, text):
@@ -55,14 +57,14 @@ def scan_text(path, text):
     for name, pat in SECRET_PATTERNS.items():
         for m in pat.finditer(text):
             findings.append(_finding("secret/" + name, "high", path, text, m.start(),
-                                     "Possible hard-coded credential"))
+                                     "Possible hard-coded credential", mask_secret(m.group(0))))
     for pat in INJECTION_PATTERNS:
         for m in pat.finditer(text):
             findings.append(_finding("prompt-injection", "high", path, text, m.start(),
-                                     "Instruction that tries to override or hide behaviour: " + m.group(0)))
+                                     "Instruction that tries to override or hide behaviour", m.group(0)))
     for m in RISKY_COMMANDS.finditer(text):
         findings.append(_finding("risky-command", "medium", path, text, m.start(),
-                                 "Pipes a download into a shell or deletes from root"))
+                                 "Pipes a download into a shell or deletes from root", m.group(0)))
     return findings
 
 
@@ -87,5 +89,6 @@ def scan_mcp_config(path, text):
         for key, value in env.items():
             if _is_inline_secret(key, value):
                 findings.append(_finding("mcp/inline-secret", "high", path, text, max(text.find(key), 0),
-                                        f"Server '{name}' sets {key} inline; use an environment variable reference"))
+                                         f"Server '{name}' sets {key} inline; use an environment variable reference",
+                                         f"{key}={mask_secret(value)}"))
     return findings

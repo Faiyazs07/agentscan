@@ -61,3 +61,16 @@ def test_list_rules_prints_every_rule(capsys):
     assert main(["--list-rules"]) == 0
     out = capsys.readouterr().out
     assert all(r.id in out for r in RULES)
+
+
+def test_raw_secrets_never_printed(tmp_path, capsys):
+    secrets = ["ghp_" + "Q" * 36, "AKIA" + "Z" * 16, "sk-ant-" + "R" * 30]
+    (tmp_path / "CLAUDE.md").write_text("\n".join(secrets))
+    (tmp_path / ".mcp.json").write_text(json.dumps(
+        {"mcpServers": {"s": {"command": "x", "env": {"API_TOKEN": "literal-value-9876"}}}}))
+    for args in ([str(tmp_path)], [str(tmp_path), "--json"]):
+        main(args)
+        out = capsys.readouterr().out
+        for s in secrets + ["literal-value-9876"]:
+            assert s not in out
+        assert "ghp_****" in out

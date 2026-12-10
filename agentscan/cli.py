@@ -56,7 +56,8 @@ def main(argv=None):
         print(json.dumps([f.__dict__ for f in findings], indent=2))
     else:
         for f in findings:
-            print(f"{f.path}:{f.line}:{f.column}: [{f.severity}] {f.rule_id} {f.rule}: {f.message}")
+            line = f"{f.path}:{f.line}:{f.column}: [{f.severity}] {f.rule_id} {f.rule}: {f.message}"
+            print(line + (f": {f.snippet}" if f.snippet else ""))
         print(f"{len(findings)} finding(s)")
     return 1 if any(f.severity == "high" for f in findings) else 0
 
