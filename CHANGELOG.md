@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- `--version` flag
+- Column numbers in findings (`path:line:col`)
+- Lint (ruff) and a Python 3.9–3.13 CI matrix
+
+### Changed
+- Directory walk prunes `node_modules`, `.git` and virtualenvs instead of filtering afterwards
+- Output order is sorted and deterministic
+
+### Fixed
+- An unreadable file is skipped with a warning instead of aborting the scan
+
+## [0.0.1]
+- Initial CLI with secret, prompt-injection, risky-command and MCP inline-secret checks
