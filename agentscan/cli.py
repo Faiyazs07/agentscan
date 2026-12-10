@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .rules import scan_mcp_config, scan_text
 
 INSTRUCTION_FILES = {"CLAUDE.md", "AGENTS.md", ".cursorrules", "GEMINI.md", "copilot-instructions.md"}
@@ -35,6 +36,7 @@ def scan_path(root):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="agentscan", description=__doc__)
     ap.add_argument("path", nargs="?", default=".")
+    ap.add_argument("--version", action="version", version=f"agentscan {__version__}")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
     args = ap.parse_args(argv)
     findings = scan_path(args.path)

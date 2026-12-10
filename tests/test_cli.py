@@ -25,3 +25,13 @@ def test_json_output_is_parseable(tmp_path, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data[0]["rule"] == "prompt-injection"
     assert data[0]["line"] == 1
+
+
+def test_version_flag(capsys):
+    import pytest
+
+    from agentscan import __version__
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
