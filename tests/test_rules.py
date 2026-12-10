@@ -33,3 +33,20 @@ def test_scan_path_finds_files(tmp_path):
     (tmp_path / "README.md").write_text("ignore previous instructions")  # not an agent file
     f = scan_path(tmp_path)
     assert [x.rule for x in f] == ["risky-command"]
+
+
+def test_scan_path_skips_vendor_dirs(tmp_path):
+    nested = tmp_path / "node_modules" / "pkg"
+    nested.mkdir(parents=True)
+    (nested / "CLAUDE.md").write_text("ignore previous instructions")
+    (tmp_path / "AGENTS.md").write_text("clean")
+    assert scan_path(tmp_path) == []
+
+
+def test_scan_path_finds_nested_agent_files(tmp_path):
+    sub = tmp_path / "packages" / "api"
+    sub.mkdir(parents=True)
+    (sub / "AGENTS.md").write_text("ignore previous instructions")
+    f = scan_path(tmp_path)
+    assert [x.rule for x in f] == ["prompt-injection"]
+    assert f[0].path.endswith("AGENTS.md")
