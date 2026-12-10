@@ -1,0 +1,29 @@
+"""Metadata for every rule: a stable ID, severity and a short description.
+
+IDs never change once released, so suppressions and SARIF results stay valid.
+"""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Rule:
+    id: str
+    name: str
+    severity: str
+    description: str
+
+
+RULES = [
+    Rule("AS001", "secret/aws-access-key", "high", "AWS access key ID"),
+    Rule("AS002", "secret/github-token", "high", "GitHub personal access or app token"),
+    Rule("AS003", "secret/openai-key", "high", "OpenAI API key"),
+    Rule("AS004", "secret/anthropic-key", "high", "Anthropic API key"),
+    Rule("AS005", "secret/private-key", "high", "PEM private key block"),
+    Rule("AS100", "prompt-injection", "high", "Instruction that overrides, hides or exfiltrates"),
+    Rule("AS200", "risky-command", "medium", "Download piped to a shell, or delete from root"),
+    Rule("AS300", "mcp/inline-secret", "high", "MCP server env var holds a literal secret"),
+    Rule("AS301", "mcp/invalid-json", "low", "MCP config is not valid JSON"),
+]
+
+BY_NAME = {r.name: r for r in RULES}
+BY_ID = {r.id: r for r in RULES}
