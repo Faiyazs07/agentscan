@@ -18,6 +18,7 @@ All notable changes are listed here. The format follows
 - Lint (ruff) and a Python 3.10–3.13 CI matrix
 
 ### Changed
+- Secret rules ignore obvious placeholders (`EXAMPLE`, `xxxxxx`, `your_key`, `changeme`…)
 - Minimum Python is now 3.10 (3.9 is end-of-life and no longer on GitHub runners)
 - Directory walk prunes `node_modules`, `.git` and virtualenvs instead of filtering afterwards
 - Output order is sorted and deterministic

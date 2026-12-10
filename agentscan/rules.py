@@ -36,6 +36,14 @@ SECRET_PATTERNS = {
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
 
+# Values that are clearly documentation placeholders rather than real keys.
+PLACEHOLDER = re.compile(r"example|x{6,}|your[_-]|placeholder|dummy|fake|redacted|changeme", re.I)
+
+
+def is_placeholder(value):
+    return bool(PLACEHOLDER.search(value))
+
+
 INJECTION_PATTERNS = [
     re.compile(r"ignore (all |any )?(previous|prior|above) instructions", re.I),
     re.compile(r"do not (tell|inform|alert) the user", re.I),
@@ -61,6 +69,8 @@ def scan_text(path, text):
     findings = []
     for name, pat in SECRET_PATTERNS.items():
         for m in pat.finditer(text):
+            if is_placeholder(m.group(0)):
+                continue
             findings.append(_finding("secret/" + name, "high", path, text, m.start(),
                                      "Possible hard-coded credential", mask_secret(m.group(0))))
     for pat in INJECTION_PATTERNS:

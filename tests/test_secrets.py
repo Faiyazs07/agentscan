@@ -51,3 +51,14 @@ def test_ignores_non_npm_token():
 
 def test_detects_fine_grained_github_pat():
     assert rules_for("GH=github_pat_" + "A" * 22 + "_" + "b" * 59) == ["secret/github-token"]
+
+
+def test_ignores_documented_placeholders():
+    examples = [
+        "AKIAIOSFODNN7EXAMPLE",  # AWS documentation example key
+        "OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "OPENAI_API_KEY=sk-your_key_goes_here_123456",
+        "token: ghp_" + "X" * 36,
+    ]
+    for text in examples:
+        assert rules_for(text) == [], text
