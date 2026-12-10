@@ -23,3 +23,11 @@ def test_detects_stripe_live_key():
 
 def test_ignores_non_stripe_live_key():
     assert rules_for("STRIPE=sk_test_" + "a1" * 12) == []
+
+
+def test_detects_google_api_key():
+    assert rules_for("key=AIza" + "B" * 35) == ["secret/google-api-key"]
+
+
+def test_ignores_non_google_api_key():
+    assert rules_for("key=AIza" + "B" * 10) == []

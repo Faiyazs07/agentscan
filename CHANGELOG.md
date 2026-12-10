@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- Secret rule `AS008` secret/google-api-key: Google API key
 - Secret rule `AS007` secret/stripe-live-key: Stripe live secret or restricted key
 - Secret rule `AS006` secret/slack-token: Slack bot, user or app token
 - Stable rule IDs (`AS001`…) on every finding, and `--list-rules`
