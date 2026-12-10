@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- Stable rule IDs (`AS001`…) on every finding, and `--list-rules`
+- Masked snippet with each finding; secret values never appear in full in output
 - `--version` flag
 - Column numbers in findings (`path:line:col`)
 - Lint (ruff) and a Python 3.10–3.13 CI matrix
