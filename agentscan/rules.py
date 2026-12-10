@@ -3,6 +3,8 @@ import json
 import re
 from dataclasses import dataclass
 
+from .registry import BY_NAME
+
 
 @dataclass
 class Finding:
@@ -12,6 +14,11 @@ class Finding:
     line: int
     message: str
     column: int = 1
+    rule_id: str = ""
+
+    def __post_init__(self):
+        if not self.rule_id:
+            self.rule_id = BY_NAME[self.rule].id
 
 
 SECRET_PATTERNS = {
