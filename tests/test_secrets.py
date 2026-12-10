@@ -15,3 +15,11 @@ def test_detects_slack_token():
 
 def test_ignores_non_slack_token():
     assert rules_for("use xoxb-short") == []
+
+
+def test_detects_stripe_live_key():
+    assert rules_for("STRIPE=sk_live_" + "a1" * 12) == ["secret/stripe-live-key"]
+
+
+def test_ignores_non_stripe_live_key():
+    assert rules_for("STRIPE=sk_test_" + "a1" * 12) == []
