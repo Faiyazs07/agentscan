@@ -36,6 +36,11 @@ ruff check .
 pytest -q
 ```
 
+## Benchmarks
+
+Performance numbers are only quoted with a receipt: see [benchmarks/](benchmarks/README.md)
+for the corpus, the runner and every recorded result with its commit hash.
+
 ## Roadmap
 
 - [x] CLI with secret, prompt-injection, risky-command and MCP checks
