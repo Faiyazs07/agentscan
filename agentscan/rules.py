@@ -201,6 +201,32 @@ def check_transport(path, text, name, cfg):
                      f"Server '{name}' is reached over plain HTTP; tokens and tool output travel unencrypted", url)]
 
 
+# docker run options that remove the container boundary.
+def _docker_escapes(args):
+    for i, a in enumerate(args):
+        if not isinstance(a, str):
+            continue
+        nxt = args[i + 1] if i + 1 < len(args) and isinstance(args[i + 1], str) else ""
+        if a == "--privileged" or a in ("--network=host", "--net=host", "--pid=host", "--ipc=host"):
+            yield a
+        elif a in ("--network", "--net", "--pid", "--ipc") and nxt == "host":
+            yield f"{a} host"
+        elif a in ("-v", "--volume") and (nxt.startswith("/:") or nxt.startswith("/var/run/docker.sock:")):
+            yield f"{a} {nxt}"
+        elif a.startswith("--volume=") and a.split("=", 1)[1].startswith(("/:", "/var/run/docker.sock:")):
+            yield a
+
+
+def check_privileged_container(path, text, name, cfg):
+    cmd = str(cfg.get("command", "")).rsplit("/", 1)[-1]
+    args = cfg.get("args") or []
+    if cmd not in ("docker", "podman") or not isinstance(args, list):
+        return []
+    return [_finding("mcp/privileged-container", "high", path, text, _index_of(text, opt.split()[0]),
+                     f"Server '{name}' runs a container with '{opt}', which gives it the host", opt)
+            for opt in _docker_escapes(args)]
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -212,6 +238,7 @@ def scan_mcp_config(path, text):
         findings.extend(check_unpinned(path, text, name, cfg))
         findings.extend(check_broad_paths(path, text, name, cfg))
         findings.extend(check_transport(path, text, name, cfg))
+        findings.extend(check_privileged_container(path, text, name, cfg))
         env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):

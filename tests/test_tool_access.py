@@ -53,3 +53,15 @@ def test_flags_remote_server_over_plain_http():
 def test_https_and_localhost_are_fine():
     for url in ["https://mcp.example.com/mcp", "http://localhost:3000/mcp", "http://127.0.0.1:8080", "http://[::1]:9"]:
         assert mcp_rules({"r": {"url": url}}) == [], url
+
+
+def test_flags_privileged_docker_servers():
+    for extra in [["--privileged"], ["-v", "/:/host"], ["--volume=/var/run/docker.sock:/var/run/docker.sock"],
+                  ["--network", "host"], ["--pid=host"]]:
+        cfg = {"d": {"command": "docker", "args": ["run", "-i", "--rm", *extra, "ghcr.io/x/mcp:1.0"]}}
+        assert mcp_rules(cfg) == ["mcp/privileged-container"], extra
+
+
+def test_plain_docker_server_is_fine():
+    cfg = {"d": {"command": "docker", "args": ["run", "-i", "--rm", "-v", "./data:/data", "ghcr.io/x/mcp:1.0"]}}
+    assert mcp_rules(cfg) == []

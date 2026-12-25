@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- `AS305` mcp/privileged-container: `--privileged`, host network/PID/IPC, `/` or Docker socket mounts
 - `AS304` mcp/insecure-transport: remote MCP servers over plain HTTP (loopback allowed)
 - `AS303` mcp/broad-filesystem: MCP servers given `/`, `~`, `$HOME` or similar
 - `AS302` mcp/unpinned-package: `npx` MCP servers without a pinned version
