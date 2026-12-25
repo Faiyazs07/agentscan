@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .claude_settings import is_settings_file, scan_claude_settings
 from .registry import RULES
 from .rules import scan_mcp_config, scan_text
 
@@ -26,8 +27,9 @@ def find_targets(root):
         # Prune in place so os.walk never descends into skipped directories.
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):
-            if name in INSTRUCTION_FILES or name in MCP_FILES:
-                yield Path(dirpath) / name
+            p = Path(dirpath) / name
+            if name in INSTRUCTION_FILES or name in MCP_FILES or is_settings_file(p):
+                yield p
 
 
 def scan_path(root):
@@ -38,7 +40,12 @@ def scan_path(root):
         except OSError as exc:
             print(f"agentscan: skipping {p}: {exc.strerror or exc}", file=sys.stderr)
             continue
-        fn = scan_mcp_config if p.name in MCP_FILES else scan_text
+        if is_settings_file(p):
+            fn = scan_claude_settings
+        elif p.name in MCP_FILES:
+            fn = scan_mcp_config
+        else:
+            fn = scan_text
         findings.extend(fn(str(p), text))
     return findings
 

@@ -34,6 +34,7 @@ RULES = [
     Rule("AS303", "mcp/broad-filesystem", "high", "MCP server given the filesystem root or home directory"),
     Rule("AS304", "mcp/insecure-transport", "medium", "Remote MCP server reached over plain HTTP"),
     Rule("AS305", "mcp/privileged-container", "high", "MCP server container runs privileged or with host access"),
+    Rule("AS400", "settings/invalid-json", "low", "Claude settings file is not valid JSON"),
 ]
 
 BY_NAME = {r.name: r for r in RULES}
