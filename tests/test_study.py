@@ -103,3 +103,10 @@ def test_git_blob_sha_matches_git_hash_object():
     # `printf 'hello\n' | git hash-object --stdin`
     assert fetch.git_blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
     assert fetch.git_blob_sha(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"  # `git hash-object --stdin </dev/null`
+
+
+def test_review_screen_masks_secrets():
+    import review
+    token = "ghp_" + "Z" * 36
+    shown = review.mask_line(f"export GH={token} # keep")
+    assert token not in shown and "ghp_****" in shown and shown.endswith("# keep")
