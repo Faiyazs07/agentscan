@@ -3,18 +3,39 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentscan"
-version = "0.0.1"
-description = "Scan AI coding-agent instruction files and MCP configs for prompt injection, leaked secrets and risky commands"
+name = "agent-config-scanner"
+dynamic = ["version"]
+description = "Scan AI coding-agent instruction files and MCP configs for prompt injection, leaked secrets and unsafe tool access"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [{ name = "Faiyaz Sayed" }]
+keywords = ["security", "static-analysis", "ai-agents", "mcp", "prompt-injection", "sarif", "claude", "secrets"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/Faiyazs07/agentscan"
+Issues = "https://github.com/Faiyazs07/agentscan/issues"
+Changelog = "https://github.com/Faiyazs07/agentscan/blob/main/CHANGELOG.md"
 
 [project.scripts]
 agentscan = "agentscan.cli:main"
 
 [tool.setuptools]
 packages = ["agentscan"]
+
+[tool.setuptools.dynamic]
+version = { attr = "agentscan.__version__" }
 
 [tool.ruff]
 line-length = 120

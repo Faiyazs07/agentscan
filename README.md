@@ -44,8 +44,8 @@ Run `agentscan --list-rules` for the same list.
 ## Usage
 
 ```bash
-pip install -e .
-agentscan path/to/repo          # human-readable output
+pip install agent-config-scanner   # once released; until then: pip install -e .
+agentscan path/to/repo                            # human-readable output
 agentscan path/to/repo --format json             # machine-readable output
 agentscan path/to/repo --format sarif -o r.sarif  # for GitHub code scanning
 agentscan --list-rules
