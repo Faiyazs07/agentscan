@@ -44,3 +44,12 @@ def test_study_scan_counts_and_anonymises(tmp_path):
     assert token not in public
     private = (cache / "findings_private.csv").read_text()
     assert "alice/secret-repo" in private and token not in private
+
+
+def test_sample_is_reproducible_and_bounded():
+    import sample
+    ids = [f"id{i:03d}" for i in range(500)]
+    a = sample.draw(ids, 100, 2026)
+    assert a == sample.draw(list(reversed(ids)), 100, 2026)  # input order does not matter
+    assert len(a) == len(set(a)) == 100
+    assert sample.draw(ids[:10], 100, 2026) == sorted(ids[:10])
