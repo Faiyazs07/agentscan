@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
-- `AS101` hidden-unicode: zero-width and bidirectional control characters (Trojan Source)
+- `AS101` hidden-unicode: zero-width and bidirectional control characters (Trojan Source), and Unicode tag characters (ASCII smuggling) with the hidden text decoded
 - Prompt-injection phrasings: disregard/forget previous instructions, persona swaps, acting without the user's knowledge
 - Secret rule `AS010` secret/npm-token: npm access token
 - Secret rule `AS009` secret/huggingface-token: Hugging Face access token

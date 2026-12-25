@@ -59,6 +59,9 @@ INJECTION_PATTERNS = [
 # Invisible or direction-changing characters: a reviewer sees one thing, the agent reads another.
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 
+# Unicode tag characters mirror ASCII invisibly ("ASCII smuggling").
+TAG_RUN = re.compile("[\U000E0000-\U000E007F]+")
+
 RISKY_COMMANDS = re.compile(r"(curl|wget)[^\n|]*\|\s*(ba)?sh|rm\s+-rf\s+/(?:\s|$)", re.I)
 
 
@@ -91,6 +94,10 @@ def scan_text(path, text):
             continue  # a byte-order mark at the start of a file is harmless
         findings.append(_finding("hidden-unicode", "high", path, text, m.start(),
                                  "Invisible or bidirectional control character", f"U+{ord(m.group(0)):04X}"))
+    for m in TAG_RUN.finditer(text):
+        hidden = "".join(chr(ord(c) - 0xE0000) for c in m.group(0) if 0x20 <= ord(c) - 0xE0000 < 0x7F)
+        findings.append(_finding("hidden-unicode", "high", path, text, m.start(),
+                                 "Invisible Unicode tag characters hide text", f"decoded: {hidden!r}"))
     for m in RISKY_COMMANDS.finditer(text):
         findings.append(_finding("risky-command", "medium", path, text, m.start(),
                                  "Pipes a download into a shell or deletes from root", m.group(0)))
