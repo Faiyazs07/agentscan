@@ -46,7 +46,9 @@ Run `agentscan --list-rules` for the same list.
 ```bash
 pip install -e .
 agentscan path/to/repo          # human-readable output
-agentscan path/to/repo --json   # machine-readable output
+agentscan path/to/repo --format json             # machine-readable output
+agentscan path/to/repo --format sarif -o r.sarif  # for GitHub code scanning
+agentscan --list-rules
 ```
 
 Each finding is printed as `path:line:col: [severity] rule: message`.
