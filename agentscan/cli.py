@@ -51,6 +51,16 @@ def scan_path(root):
     return findings
 
 
+SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3}
+
+
+def exit_code(findings, fail_on):
+    if fail_on == "never":
+        return 0
+    threshold = SEVERITY_RANK[fail_on]
+    return 1 if any(SEVERITY_RANK[f.severity] >= threshold for f in findings) else 0
+
+
 def render(findings, fmt, root):
     if fmt == "json":
         return json.dumps([f.__dict__ for f in findings], indent=2) + "\n"
@@ -71,6 +81,8 @@ def main(argv=None):
     ap.add_argument("--format", choices=["text", "json", "sarif"], default="text", help="output format (default: text)")
     ap.add_argument("--json", action="store_const", const="json", dest="format", help="same as --format json")
     ap.add_argument("-o", "--output", help="write the report to this file instead of stdout")
+    ap.add_argument("--fail-on", choices=["high", "medium", "low", "never"], default="high",
+                    help="exit 1 when a finding at or above this severity exists (default: high)")
     ap.add_argument("--list-rules", action="store_true", help="print every rule and exit")
     args = ap.parse_args(argv)
     if args.list_rules:
@@ -84,7 +96,7 @@ def main(argv=None):
         print(f"agentscan: {len(findings)} finding(s) written to {args.output}", file=sys.stderr)
     else:
         sys.stdout.write(report)
-    return 1 if any(f.severity == "high" for f in findings) else 0
+    return exit_code(findings, args.fail_on)
 
 
 if __name__ == "__main__":

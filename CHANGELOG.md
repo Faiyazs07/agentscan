@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- `--fail-on high|medium|low|never` to choose which severity fails the run
 - `--format sarif` (SARIF 2.1.0, validated against the official schema) and `-o/--output FILE`
 - `AS403` settings/auto-enable-mcp: `enableAllProjectMcpServers: true`
 - `AS402` settings/bypass-permissions: `defaultMode: bypassPermissions` committed to a repo

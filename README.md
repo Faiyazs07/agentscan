@@ -53,6 +53,7 @@ agentscan --list-rules
 
 Each finding is printed as `path:line:col: [severity] rule: message`.
 Exit code is 1 when any high-severity finding is present, so it can fail a CI job.
+Use `--fail-on medium` (or `low`, `never`) to change the threshold.
 
 ## Development
 
