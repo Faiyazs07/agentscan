@@ -57,3 +57,11 @@ def test_flags_bypass_permissions_mode():
 def test_other_modes_are_fine():
     for mode in ["default", "acceptEdits", "plan"]:
         assert settings_rules({"permissions": {"defaultMode": mode}}) == [], mode
+
+
+def test_flags_auto_enabled_project_mcp_servers():
+    assert settings_rules({"enableAllProjectMcpServers": True}) == ["settings/auto-enable-mcp"]
+
+
+def test_explicit_server_list_is_fine():
+    assert settings_rules({"enableAllProjectMcpServers": False, "enabledMcpjsonServers": ["github"]}) == []

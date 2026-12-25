@@ -37,6 +37,7 @@ RULES = [
     Rule("AS400", "settings/invalid-json", "low", "Claude settings file is not valid JSON"),
     Rule("AS401", "settings/wildcard-shell", "high", "Claude settings allow every shell command"),
     Rule("AS402", "settings/bypass-permissions", "high", "Claude settings skip all permission prompts"),
+    Rule("AS403", "settings/auto-enable-mcp", "medium", "Claude settings auto-approve all project MCP servers"),
 ]
 
 BY_NAME = {r.name: r for r in RULES}

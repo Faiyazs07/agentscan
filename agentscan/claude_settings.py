@@ -24,6 +24,11 @@ def scan_claude_settings(path, text):
         return findings
     findings.extend(check_allow_list(path, text, _allow_list(data)))
     findings.extend(check_default_mode(path, text, data))
+    if data.get("enableAllProjectMcpServers") is True:
+        findings.append(_finding("settings/auto-enable-mcp", "medium", path, text,
+                                 _index_of(text, "enableAllProjectMcpServers"),
+                                 "Every MCP server in .mcp.json starts without approval, including ones added later",
+                                 "enableAllProjectMcpServers: true"))
     return findings
 
 
