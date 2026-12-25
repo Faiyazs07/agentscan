@@ -4,7 +4,7 @@ An open-source scanner for the files that steer AI coding agents: `CLAUDE.md`, `
 
 These files are read and trusted by agents, so a hidden instruction or a leaked key in one of them is a real risk. agentscan flags them before they ship.
 
-> **Status: early (unreleased).** The CLI, the rules below, SARIF output and the GitHub Action work and are tested. PyPI release and the large-scale study are on the roadmap. Results are only added once they are measured.
+> **Status: early (unreleased).** The CLI, the rules below, SARIF output and the GitHub Action work and are tested. The large-scale study has run; precision review and the PyPI release are next. Results are only added once they are measured.
 
 ## What it checks today
 
@@ -88,6 +88,35 @@ ruff check .
 pytest -q
 ```
 
+## Results
+
+Every number here comes from a committed file; see [study/](study/README.md) for the method.
+
+**Public repositories (December 2026).** 1,538 public repositories containing agent files
+were found through GitHub code search and scanned: 1,595 files across seven file types
+([`corpus.csv`](study/data/corpus.csv)). agentscan reported 224 findings in 95 repositories (6.2%)
+([`summary.json`](study/data/summary.json)):
+
+| Finding | Findings | Repositories |
+|---|---|---|
+| MCP server runs an unpinned `npx` package | 130 | 43 |
+| HTML comment, hidden when rendered, addressed to an agent | 30 | 22 |
+| `.claude/settings.json` allows any shell command | 24 | 16 |
+| Hidden Unicode characters | 15 | 1 |
+| Download piped into a shell | 6 | 2 |
+| MCP server env var holds a literal secret | 5 | 1 |
+| Classic prompt-injection phrasing | 4 | 4 |
+| Auto-approve every project MCP server | 4 | 4 |
+| `bypassPermissions` committed | 1 | 1 |
+
+**Precision.** A seeded random sample of 100 findings ([`review_sample.csv`](study/data/review_sample.csv))
+is being labelled by hand against a [written guide](study/REVIEW_GUIDE.md). Not yet measured.
+
+**Speed.** On full clones of 100 of those repositories (median 402 files, largest 15,152),
+a scan takes a median of 4.6 ms, 50 ms at the 95th percentile and 101 ms at most. The
+largest repository takes 0.15 s end to end, including Python start-up
+([`timing.csv`](study/data/timing.csv), [receipts](benchmarks/README.md)).
+
 ## Benchmarks
 
 Performance numbers are only quoted with a receipt: see [benchmarks/](benchmarks/README.md)
@@ -100,8 +129,9 @@ for the corpus, the runner and every recorded result with its commit hash.
 - [x] Reusable GitHub Action
 - [x] SARIF output for GitHub code scanning
 - [ ] Publish to PyPI
-- [ ] Large-scale study across public repositories: findings, false-positive rate, scan time
-- [ ] Responsible disclosure process for any live secrets found
+- [x] Large-scale study across public repositories: findings and scan time
+- [ ] Manual precision review of 100 sampled findings
+- [x] Responsible disclosure process ([SECURITY.md](SECURITY.md))
 
 ## Responsible use
 
