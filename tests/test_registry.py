@@ -23,3 +23,10 @@ def test_findings_carry_registry_id_and_severity():
         rule = BY_NAME[f.rule]
         assert f.rule_id == rule.id
         assert f.severity == rule.severity
+
+
+def test_readme_lists_every_rule():
+    from pathlib import Path
+    readme = (Path(__file__).parent.parent / "README.md").read_text()
+    missing = [r.id for r in RULES if f"`{r.id}` | `{r.name}`" not in readme]
+    assert not missing, f"README rule table is missing {missing}"
