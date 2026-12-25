@@ -10,6 +10,7 @@ See study/REVIEW_GUIDE.md for what counts as tp and fp.
 """
 import argparse
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -17,16 +18,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fetch import DEFAULT_CACHE, blob_path  # noqa: E402
 
 from agentscan.mask import mask_secret  # noqa: E402
-from agentscan.rules import SECRET_PATTERNS  # noqa: E402
+from agentscan.rules import SECRET_ENV_NAME, SECRET_PATTERNS  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 CONTEXT = 4
 
 
+# "SOME_TOKEN": "value" or SOME_TOKEN=value: literal values with no known key format.
+KEY_VALUE = re.compile(r'(?P<key>"?[A-Za-z0-9_.-]+"?\s*[:=]\s*"?)(?P<value>[^"\s,}]+)')
+
+
 def mask_line(line):
     for pat in SECRET_PATTERNS.values():
         line = pat.sub(lambda m: mask_secret(m.group(0)), line)
-    return line
+
+    def _mask_kv(m):
+        if SECRET_ENV_NAME.search(m.group("key")) and not m.group("value").startswith("${"):
+            return m.group("key") + mask_secret(m.group("value"))
+        return m.group(0)
+    return KEY_VALUE.sub(_mask_kv, line)
 
 
 def show(row, cache):

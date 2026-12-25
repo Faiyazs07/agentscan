@@ -110,3 +110,11 @@ def test_review_screen_masks_secrets():
     token = "ghp_" + "Z" * 36
     shown = review.mask_line(f"export GH={token} # keep")
     assert token not in shown and "ghp_****" in shown and shown.endswith("# keep")
+
+
+def test_review_screen_masks_literal_values_under_secret_keys():
+    import review
+    assert review.mask_line('    "API_TOKEN": "abcd1234efgh5678",') == '    "API_TOKEN": "abcd************",'
+    assert review.mask_line("export SERVICE_PASSWORD=hunter2hunter2") == "export SERVICE_PASSWORD=hunt**********"
+    assert review.mask_line('"API_TOKEN": "${API_TOKEN}"') == '"API_TOKEN": "${API_TOKEN}"'
+    assert review.mask_line('"command": "npx"') == '"command": "npx"'
