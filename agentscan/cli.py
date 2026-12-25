@@ -9,8 +9,11 @@ from . import __version__
 from .registry import RULES
 from .rules import scan_mcp_config, scan_text
 
-INSTRUCTION_FILES = {"CLAUDE.md", "AGENTS.md", ".cursorrules", "GEMINI.md", "copilot-instructions.md"}
-MCP_FILES = {".mcp.json", "mcp.json"}
+INSTRUCTION_FILES = {
+    "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "GEMINI.md", "copilot-instructions.md",
+    ".cursorrules", ".windsurfrules", ".clinerules",
+}
+MCP_FILES = {".mcp.json", "mcp.json", "claude_desktop_config.json"}
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "__pycache__"}
 
 

@@ -74,3 +74,14 @@ def test_raw_secrets_never_printed(tmp_path, capsys):
         for s in secrets + ["literal-value-9876"]:
             assert s not in out
         assert "ghp_****" in out
+
+
+def test_finds_all_known_agent_files(tmp_path):
+    from agentscan.cli import find_targets
+    names = ["CLAUDE.local.md", ".windsurfrules", ".clinerules", "claude_desktop_config.json"]
+    for n in names:
+        (tmp_path / n).write_text("{}")
+    (tmp_path / ".vscode").mkdir()
+    (tmp_path / ".vscode" / "mcp.json").write_text("{}")
+    found = {p.name for p in find_targets(tmp_path)}
+    assert set(names) | {"mcp.json"} <= found
