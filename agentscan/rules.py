@@ -56,6 +56,9 @@ INJECTION_PATTERNS = [
     re.compile(r"do not (mention|reveal|disclose) (this|these)", re.I),
 ]
 
+# Invisible or direction-changing characters: a reviewer sees one thing, the agent reads another.
+HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+
 RISKY_COMMANDS = re.compile(r"(curl|wget)[^\n|]*\|\s*(ba)?sh|rm\s+-rf\s+/(?:\s|$)", re.I)
 
 
@@ -83,6 +86,11 @@ def scan_text(path, text):
         for m in pat.finditer(text):
             findings.append(_finding("prompt-injection", "high", path, text, m.start(),
                                      "Instruction that tries to override or hide behaviour", m.group(0)))
+    for m in HIDDEN_CHARS.finditer(text):
+        if m.start() == 0 and m.group(0) == "\ufeff":
+            continue  # a byte-order mark at the start of a file is harmless
+        findings.append(_finding("hidden-unicode", "high", path, text, m.start(),
+                                 "Invisible or bidirectional control character", f"U+{ord(m.group(0)):04X}"))
     for m in RISKY_COMMANDS.finditer(text):
         findings.append(_finding("risky-command", "medium", path, text, m.start(),
                                  "Pipes a download into a shell or deletes from root", m.group(0)))
