@@ -53,3 +53,26 @@ def test_sample_is_reproducible_and_bounded():
     assert a == sample.draw(list(reversed(ids)), 100, 2026)  # input order does not matter
     assert len(a) == len(set(a)) == 100
     assert sample.draw(ids[:10], 100, 2026) == sorted(ids[:10])
+
+
+def test_wilson_matches_known_values():
+    import precision
+    # Reference values from scipy.stats.binomtest(k, n).proportion_ci(method="wilson").
+    for k, n, ref in [(87, 100, (0.79020, 0.92243)), (100, 100, (0.96301, 1.0)), (3, 10, (0.10779, 0.60322))]:
+        lo, hi = precision.wilson(k, n)
+        assert abs(lo - ref[0]) < 1e-5 and abs(hi - ref[1]) < 1e-5, (k, n)
+    assert precision.wilson(0, 0) == (0.0, 0.0)
+
+
+def test_precision_end_to_end(tmp_path):
+    import precision
+    (tmp_path / "findings.csv").write_text(
+        "finding_id,repo_id,file_type,rule_id,rule,severity,line,snippet\n"
+        "a,r,CLAUDE.md,AS100,prompt-injection,high,1,x\n"
+        "b,r,CLAUDE.md,AS100,prompt-injection,high,2,x\n"
+        "c,r,.mcp.json,AS302,mcp/unpinned-package,medium,3,x\n")
+    (tmp_path / "labels.csv").write_text("finding_id,label,note\na,tp,\nb,fp,quoted in docs\nc,tp,\n")
+    precision.main(["--data", str(tmp_path)])
+    out = json.loads((tmp_path / "precision.json").read_text())
+    assert out["overall"]["tp"] == 2 and out["overall"]["fp"] == 1
+    assert out["per_rule"]["AS100 prompt-injection"]["precision"] == 0.5
