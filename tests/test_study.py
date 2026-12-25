@@ -76,3 +76,12 @@ def test_precision_end_to_end(tmp_path):
     out = json.loads((tmp_path / "precision.json").read_text())
     assert out["overall"]["tp"] == 2 and out["overall"]["fp"] == 1
     assert out["per_rule"]["AS100 prompt-injection"]["precision"] == 0.5
+
+
+def test_collector_keeps_only_files_agentscan_scans():
+    import collect
+    assert collect.scanned_by_agentscan("CLAUDE.md")
+    assert collect.scanned_by_agentscan("pkg/.mcp.json")
+    assert collect.scanned_by_agentscan(".claude/settings.json")
+    for p in [".mcp.json.template", ".mcp.json.bak", "docs/SUBAGENTS.md", "config/settings.json"]:
+        assert not collect.scanned_by_agentscan(p), p

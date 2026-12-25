@@ -17,13 +17,23 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from agentscan.claude_settings import is_settings_file  # noqa: E402
+from agentscan.cli import INSTRUCTION_FILES, MCP_FILES  # noqa: E402
 
 OUT = Path(__file__).parent / "data" / "corpus.csv"
 FILES = ["filename:CLAUDE.md", "filename:AGENTS.md", "filename:.mcp.json", "filename:.cursorrules",
          "filename:settings.json path:.claude", "filename:GEMINI.md", "filename:copilot-instructions.md"]
 SIZES = ["size:0..400", "size:401..1500", "size:1501..5000", "size:>5000"]
 FIELDS = ["repo", "path", "blob_sha", "query", "collected_utc"]
+
+
+def scanned_by_agentscan(path):
+    """Code search matches name prefixes (.mcp.json.bak); keep only files agentscan really scans."""
+    p = PurePosixPath(path)
+    return p.name in INSTRUCTION_FILES or p.name in MCP_FILES or is_settings_file(p)
 
 
 def search(query, page, retries=6):
@@ -62,6 +72,8 @@ def main(argv=None):
             if len(items) < 100:
                 exhausted.add(q)
             for it in items:
+                if not scanned_by_agentscan(it["path"]):
+                    continue
                 repo = it["repository"]["full_name"]
                 key = (repo, it["path"])
                 if key in seen:
