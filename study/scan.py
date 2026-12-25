@@ -51,6 +51,10 @@ def anon(key, value):
     return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:12]
 
 
+def is_secret_rule(rule):
+    return rule.startswith("secret/") or rule == "mcp/inline-secret"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
@@ -76,7 +80,9 @@ def main(argv=None):
         for f in scan_file(row["path"], text):
             fid = anon(key, f"{row['repo']}|{row['path']}|{f.line}|{f.column}|{f.rule_id}")
             flagged_repos.add(row["repo"])
-            public.append({"finding_id": fid, "repo_id": anon(key, row["repo"]), "file_type": file_type(row["path"]),
+            # Secret findings get no repo ID: other findings' snippets could be searched to find the repo.
+            repo_id = "" if is_secret_rule(f.rule) else anon(key, row["repo"])
+            public.append({"finding_id": fid, "repo_id": repo_id, "file_type": file_type(row["path"]),
                            "rule_id": f.rule_id, "rule": f.rule, "severity": f.severity, "line": f.line,
                            "snippet": f.snippet[:120]})
             private.append({"finding_id": fid, "repo": row["repo"], "path": row["path"], "line": f.line,
@@ -95,7 +101,7 @@ def main(argv=None):
         w.writeheader()
         w.writerows(private)
 
-    rule_repo_pairs = {(r["rule_id"], r["repo_id"]) for r in public}
+    rule_repo_pairs = {(r["rule_id"], r["repo"]) for r in private}
     summary = {
         "agentscan_version": __version__,
         "repos_in_corpus": len(repos),

@@ -42,6 +42,11 @@ def test_study_scan_counts_and_anonymises(tmp_path):
     public = (data / "findings.csv").read_text()
     assert "alice" not in public and "secret-repo" not in public
     assert token not in public
+    rows = list(csv.DictReader((data / "findings.csv").open()))
+    secret_rows = [r for r in rows if r["rule"].startswith("secret/")]
+    other_rows = [r for r in rows if not r["rule"].startswith("secret/")]
+    assert secret_rows and all(r["repo_id"] == "" for r in secret_rows)  # cannot be linked to other findings
+    assert other_rows and all(r["repo_id"] for r in other_rows)
     private = (cache / "findings_private.csv").read_text()
     assert "alice/secret-repo" in private and token not in private
 
