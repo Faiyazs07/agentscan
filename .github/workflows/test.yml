@@ -23,3 +23,25 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e . pytest jsonschema
       - run: pytest -q
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Install the wheel in a clean venv and run it
+        run: |
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/v/bin/agentscan --version
+          /tmp/v/bin/agentscan "$GITHUB_WORKSPACE/tests/fixtures/clean" --fail-on low
+          ! /tmp/v/bin/agentscan "$GITHUB_WORKSPACE/tests/fixtures/vulnerable"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
