@@ -54,7 +54,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="agentscan", description=__doc__)
     ap.add_argument("path", nargs="?", default=".")
     ap.add_argument("--version", action="version", version=f"agentscan {__version__}")
-    ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("--format", choices=["text", "json"], default="text", help="output format (default: text)")
+    ap.add_argument("--json", action="store_const", const="json", dest="format", help="same as --format json")
     ap.add_argument("--list-rules", action="store_true", help="print every rule and exit")
     args = ap.parse_args(argv)
     if args.list_rules:
@@ -62,7 +63,7 @@ def main(argv=None):
             print(f"{r.id}  {r.severity:<6}  {r.name:<24}  {r.description}")
         return 0
     findings = scan_path(args.path)
-    if args.json:
+    if args.format == "json":
         print(json.dumps([f.__dict__ for f in findings], indent=2))
     else:
         for f in findings:
