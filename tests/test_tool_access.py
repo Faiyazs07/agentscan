@@ -43,3 +43,13 @@ def test_flags_server_with_root_or_home_access():
 def test_project_scoped_paths_are_fine():
     for p in [".", "./docs", "/home/me/project", "~/code/app", "${workspaceFolder}"]:
         assert mcp_rules({"fs": {"command": "npx", "args": ["-y", FS, p]}}) == [], p
+
+
+def test_flags_remote_server_over_plain_http():
+    assert mcp_rules({"r": {"type": "http", "url": "http://mcp.example.com/mcp"}}) == ["mcp/insecure-transport"]
+    assert mcp_rules({"r": {"url": "http://10.0.0.5:8080/sse"}}, key="servers") == ["mcp/insecure-transport"]
+
+
+def test_https_and_localhost_are_fine():
+    for url in ["https://mcp.example.com/mcp", "http://localhost:3000/mcp", "http://127.0.0.1:8080", "http://[::1]:9"]:
+        assert mcp_rules({"r": {"url": url}}) == [], url

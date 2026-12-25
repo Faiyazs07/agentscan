@@ -32,6 +32,7 @@ RULES = [
     Rule("AS301", "mcp/invalid-json", "low", "MCP config is not valid JSON"),
     Rule("AS302", "mcp/unpinned-package", "medium", "MCP server launched with npx from an unpinned package"),
     Rule("AS303", "mcp/broad-filesystem", "high", "MCP server given the filesystem root or home directory"),
+    Rule("AS304", "mcp/insecure-transport", "medium", "Remote MCP server reached over plain HTTP"),
 ]
 
 BY_NAME = {r.name: r for r in RULES}

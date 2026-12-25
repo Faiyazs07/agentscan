@@ -187,6 +187,20 @@ def check_broad_paths(path, text, name, cfg):
     return out
 
 
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
+
+
+def check_transport(path, text, name, cfg):
+    from urllib.parse import urlsplit
+    url = cfg.get("url")
+    if not isinstance(url, str) or not url.lower().startswith("http://"):
+        return []
+    if (urlsplit(url).hostname or "") in LOOPBACK_HOSTS:
+        return []
+    return [_finding("mcp/insecure-transport", "medium", path, text, _index_of(text, url),
+                     f"Server '{name}' is reached over plain HTTP; tokens and tool output travel unencrypted", url)]
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -197,6 +211,7 @@ def scan_mcp_config(path, text):
     for name, cfg in iter_servers(data):
         findings.extend(check_unpinned(path, text, name, cfg))
         findings.extend(check_broad_paths(path, text, name, cfg))
+        findings.extend(check_transport(path, text, name, cfg))
         env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):
