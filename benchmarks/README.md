@@ -26,6 +26,7 @@ compare rows that share `machine` and `python`.
 
 | Name | What it is |
 |---|---|
+| `real-100` | Full shallow clones of 100 corpus repositories chosen by `study/timing.py` (seed 7), median 402 files, largest 15,152. Per-repo commits are in `study/data/timing.csv`. |
 | `synthetic-200` | 200 generated repos (~100k files, mostly `node_modules`). Measures directory walking and rule cost. It is **not** a sample of real repositories; real-repo timings come from the study. |
 
 ## History
@@ -34,3 +35,8 @@ compare rows that share `machine` and `python`.
 |---|---|---|---|
 | `7a023cd` | Before: `rglob` walks into `node_modules`, then filters | 2.57 ms | 3.52 ms |
 | `3758a12` | After: `os.walk` prunes skipped dirs (+ later rules) | 0.13 ms | 0.17 ms |
+| `5203621` | Real repositories (`real-100`), in-process scan | 4.60 ms | 50.01 ms (max 101.46 ms) |
+
+End-to-end CLI time (Python start-up included) on the largest repository in
+`real-100`, DataDog/dd-trace-dotnet at `fd0777d` (15,152 files): 0.143–0.151 s
+over three runs, measured with `date` around `agentscan <dir> --fail-on never`.

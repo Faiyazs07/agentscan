@@ -1,3 +1,4 @@
 date_utc,commit,python,machine,corpus,corpus_sha,repos,findings,total_s,repo_p50_ms,repo_p95_ms,repo_max_ms,note
 2026-12-10T22:14:35Z,7a023cd80851,3.13.18,Linux-x86_64,synthetic-200,185b6919a73e,200,26,0.521,2.57,3.52,4.14,before os.walk pruning (rglob + filter)
 2026-12-10T22:14:45Z,3758a1276324,3.13.18,Linux-x86_64,synthetic-200,185b6919a73e,200,41,0.026,0.13,0.17,0.20,after os.walk pruning + current rules
+2026-12-25T22:49:18Z,5203621b1b3c,3.13.18,Linux-x86_64,real-100,e854b8235481,100,30,1.180,4.60,50.01,101.46,"full checkouts of corpus repos, seed 7, see study/data/timing.csv"
