@@ -70,3 +70,8 @@ def test_anthropic_key_is_not_also_reported_as_openai():
 def test_mcp_config_tolerates_odd_shapes():
     for cfg in ["[]", '{"mcpServers": []}', '{"mcpServers": {"a": null}}', '{"mcpServers": {"a": {"env": null}}}']:
         assert scan_mcp_config(".mcp.json", cfg) == [], cfg
+
+
+def test_vscode_servers_key_is_scanned():
+    cfg = {"servers": {"gh": {"command": "x", "env": {"GITHUB_TOKEN": "literal"}}}}
+    assert [x.rule for x in scan_mcp_config(".vscode/mcp.json", json.dumps(cfg))] == ["mcp/inline-secret"]

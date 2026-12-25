@@ -127,11 +127,12 @@ def iter_servers(data):
     """Yield (name, config) for every MCP server in a parsed config."""
     if not isinstance(data, dict):
         return
-    servers = data.get("mcpServers")
-    if not isinstance(servers, dict):
-        return
-    for name, cfg in servers.items():
-        yield name, cfg if isinstance(cfg, dict) else {}
+    for key in ("mcpServers", "servers"):  # Claude/Cursor use mcpServers, VS Code uses servers
+        servers = data.get(key)
+        if not isinstance(servers, dict):
+            continue
+        for name, cfg in servers.items():
+            yield name, cfg if isinstance(cfg, dict) else {}
 
 
 def _index_of(text, needle, default=0):
