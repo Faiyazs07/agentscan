@@ -41,14 +41,20 @@ def scan_path(root):
         except OSError as exc:
             print(f"agentscan: skipping {p}: {exc.strerror or exc}", file=sys.stderr)
             continue
-        if is_settings_file(p):
-            fn = scan_claude_settings
-        elif p.name in MCP_FILES:
-            fn = scan_mcp_config
-        else:
-            fn = scan_text
-        findings.extend(fn(str(p), text))
+        findings.extend(scan_file(p, text))
     return findings
+
+
+def scan_file(path, text):
+    """Scan one file's text, choosing checks from its name. The file need not exist on disk."""
+    p = Path(path)
+    if is_settings_file(p):
+        fn = scan_claude_settings
+    elif p.name in MCP_FILES:
+        fn = scan_mcp_config
+    else:
+        fn = scan_text
+    return fn(str(p), text)
 
 
 SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3}
