@@ -35,3 +35,17 @@ def test_sarif_levels_and_rule_index_line_up(tmp_path):
 
 def test_empty_scan_still_valid_run():
     assert to_sarif([])["runs"][0]["results"] == []
+
+
+def test_sarif_validates_against_official_schema(tmp_path):
+    import json
+    from pathlib import Path
+
+    import pytest
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((Path(__file__).parent / "data" / "sarif-schema-2.1.0.json").read_text())
+    (tmp_path / ".mcp.json").write_text(json.dumps(
+        {"mcpServers": {"s": {"command": "npx", "args": ["-y", "pkg", "/"], "env": {"API_KEY": "v"}}}}))
+    log = to_sarif(_sample(tmp_path) + scan_path(tmp_path / ".mcp.json"), tmp_path)
+    assert log["runs"][0]["results"]
+    jsonschema.validate(log, schema)

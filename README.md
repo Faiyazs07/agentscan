@@ -57,7 +57,7 @@ Exit code is 1 when any high-severity finding is present, so it can fail a CI jo
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
 
 ```bash
-pip install -e . pytest ruff
+pip install -e . pytest ruff jsonschema
 ruff check .
 pytest -q
 ```

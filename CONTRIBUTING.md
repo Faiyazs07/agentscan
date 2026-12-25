@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-pip install -e . pytest ruff
+pip install -e . pytest ruff jsonschema
 ```
 
 ## Before you open a pull request
