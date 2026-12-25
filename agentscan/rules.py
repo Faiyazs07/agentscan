@@ -140,6 +140,32 @@ def _index_of(text, needle, default=0):
     return i if i >= 0 else default
 
 
+def _package_arg(args):
+    """First argument that is not a flag: the package npx/uvx will run."""
+    for a in args:
+        if isinstance(a, str) and not a.startswith("-"):
+            return a
+    return None
+
+
+def _is_pinned_npm(spec):
+    # "@scope/name@1.2.3" or "name@1.2.3"; a leading @ is the scope, not a version.
+    return "@" in spec.lstrip("@")
+
+
+def check_unpinned(path, text, name, cfg):
+    cmd = str(cfg.get("command", "")).rsplit("/", 1)[-1]
+    args = cfg.get("args") or []
+    if cmd != "npx" or not isinstance(args, list):
+        return []
+    pkg = _package_arg(args)
+    if pkg and not _is_pinned_npm(pkg):
+        return [_finding("mcp/unpinned-package", "medium", path, text, _index_of(text, pkg),
+                         f"Server '{name}' runs '{pkg}' without a version; each start installs whatever is latest",
+                         pkg)]
+    return []
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -148,6 +174,7 @@ def scan_mcp_config(path, text):
     except ValueError:
         return findings + [Finding("mcp/invalid-json", "low", path, 1, "Could not parse MCP config")]
     for name, cfg in iter_servers(data):
+        findings.extend(check_unpinned(path, text, name, cfg))
         env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):

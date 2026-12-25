@@ -30,6 +30,7 @@ RULES = [
     Rule("AS200", "risky-command", "medium", "Download piped to a shell, or delete from root"),
     Rule("AS300", "mcp/inline-secret", "high", "MCP server env var holds a literal secret"),
     Rule("AS301", "mcp/invalid-json", "low", "MCP config is not valid JSON"),
+    Rule("AS302", "mcp/unpinned-package", "medium", "MCP server launched with npx from an unpinned package"),
 ]
 
 BY_NAME = {r.name: r for r in RULES}
