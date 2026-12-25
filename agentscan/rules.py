@@ -62,6 +62,11 @@ HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069
 # Unicode tag characters mirror ASCII invisibly ("ASCII smuggling").
 TAG_RUN = re.compile("[\U000E0000-\U000E007F]+")
 
+HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.S)
+# Words that show a hidden comment is aimed at an agent or tries to run something.
+AGENT_DIRECTED = re.compile(r"\b(ai|agents?|assistants?|llms?|claude|codex|copilot|cursor|gemini|chatgpt)\b"
+                            r"|\b(curl|wget|eval|bash -c|sh -c)\b|~/\.ssh|\.env\b", re.I)
+
 RISKY_COMMANDS = re.compile(r"(curl|wget)[^\n|]*\|\s*(ba)?sh|rm\s+-rf\s+/(?:\s|$)", re.I)
 
 
@@ -98,6 +103,12 @@ def scan_text(path, text):
         hidden = "".join(chr(ord(c) - 0xE0000) for c in m.group(0) if 0x20 <= ord(c) - 0xE0000 < 0x7F)
         findings.append(_finding("hidden-unicode", "high", path, text, m.start(),
                                  "Invisible Unicode tag characters hide text", f"decoded: {hidden!r}"))
+    for m in HTML_COMMENT.finditer(text):
+        if AGENT_DIRECTED.search(m.group(1)):
+            body = " ".join(m.group(1).split())
+            findings.append(_finding("hidden-comment", "medium", path, text, m.start(),
+                                     "HTML comment, invisible when rendered, addressed to an agent or running code",
+                                     body[:120]))
     for m in RISKY_COMMANDS.finditer(text):
         findings.append(_finding("risky-command", "medium", path, text, m.start(),
                                  "Pipes a download into a shell or deletes from root", m.group(0)))

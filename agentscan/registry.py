@@ -26,6 +26,7 @@ RULES = [
     Rule("AS010", "secret/npm-token", "high", "npm access token"),
     Rule("AS100", "prompt-injection", "high", "Instruction that overrides, hides or exfiltrates"),
     Rule("AS101", "hidden-unicode", "high", "Zero-width or bidirectional control character"),
+    Rule("AS102", "hidden-comment", "medium", "HTML comment hidden from readers that addresses an agent"),
     Rule("AS200", "risky-command", "medium", "Download piped to a shell, or delete from root"),
     Rule("AS300", "mcp/inline-secret", "high", "MCP server env var holds a literal secret"),
     Rule("AS301", "mcp/invalid-json", "low", "MCP config is not valid JSON"),
