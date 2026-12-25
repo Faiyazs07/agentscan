@@ -4,7 +4,7 @@ An open-source scanner for the files that steer AI coding agents: `CLAUDE.md`, `
 
 These files are read and trusted by agents, so a hidden instruction or a leaked key in one of them is a real risk. agentscan flags them before they ship.
 
-> **Status: early (unreleased).** The CLI and the rules below work and are tested. The GitHub Action, SARIF output, and the large-scale study are on the roadmap. Results are only added once they are measured.
+> **Status: early (unreleased).** The CLI, the rules below, SARIF output and the GitHub Action work and are tested. PyPI release and the large-scale study are on the roadmap. Results are only added once they are measured.
 
 ## What it checks today
 
@@ -55,6 +55,29 @@ Each finding is printed as `path:line:col: [severity] rule: message`.
 Exit code is 1 when any high-severity finding is present, so it can fail a CI job.
 Use `--fail-on medium` (or `low`, `never`) to change the threshold.
 
+## GitHub Action
+
+```yaml
+name: agentscan
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write   # only needed for upload-sarif
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Faiyazs07/agentscan@main   # pin to a release tag once one exists
+        with:
+          fail-on: high          # high | medium | low | never
+          upload-sarif: "true"   # show findings in the Security tab
+```
+
+Inputs: `path`, `fail-on`, `sarif-file`, `upload-sarif`, `python-version`.
+Outputs: `sarif-file`, `exit-code`. The Action is tested on every push against
+[deliberately unsafe](tests/fixtures/vulnerable) and [clean](tests/fixtures/clean) fixtures.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [roadmap](docs/ROADMAP.md).
@@ -74,8 +97,8 @@ for the corpus, the runner and every recorded result with its commit hash.
 
 - [x] CLI with secret, prompt-injection, risky-command and MCP checks
 - [x] Unit tests and CI
-- [ ] Reusable GitHub Action
-- [ ] SARIF output for GitHub code scanning
+- [x] Reusable GitHub Action
+- [x] SARIF output for GitHub code scanning
 - [ ] Publish to PyPI
 - [ ] Large-scale study across public repositories: findings, false-positive rate, scan time
 - [ ] Responsible disclosure process for any live secrets found
