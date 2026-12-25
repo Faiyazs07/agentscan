@@ -91,3 +91,10 @@ def test_collector_visits_every_file_type_first():
     import collect
     first = [q.split(" size:")[0] for q in collect.query_order()[:len(collect.FILES)]]
     assert first == collect.FILES
+
+
+def test_git_blob_sha_matches_git_hash_object():
+    import fetch
+    # `printf 'hello\n' | git hash-object --stdin`
+    assert fetch.git_blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+    assert fetch.git_blob_sha(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"  # `git hash-object --stdin </dev/null`
