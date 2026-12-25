@@ -30,3 +30,16 @@ def test_non_npx_commands_are_not_checked_for_pinning():
 def test_latest_and_next_tags_count_as_unpinned():
     for spec in ["some-mcp-server@latest", "@scope/server@next", "server@*"]:
         assert mcp_rules({"x": {"command": "npx", "args": ["-y", spec]}}) == ["mcp/unpinned-package"], spec
+
+
+FS = "@modelcontextprotocol/server-filesystem@2025.1.14"
+
+
+def test_flags_server_with_root_or_home_access():
+    for root in ["/", "~", "$HOME", "${HOME}", "/home", "/Users", "C:\\\\", "/root"]:
+        assert mcp_rules({"fs": {"command": "npx", "args": ["-y", FS, root]}}) == ["mcp/broad-filesystem"], root
+
+
+def test_project_scoped_paths_are_fine():
+    for p in [".", "./docs", "/home/me/project", "~/code/app", "${workspaceFolder}"]:
+        assert mcp_rules({"fs": {"command": "npx", "args": ["-y", FS, p]}}) == [], p

@@ -170,6 +170,23 @@ def check_unpinned(path, text, name, cfg):
     return []
 
 
+# Arguments that hand a server the whole disk or the whole home directory.
+BROAD_PATHS = {"/", "~", "$HOME", "${HOME}", "/home", "/Users", "/root", "C:\\", "%USERPROFILE%"}
+_BROAD = {p.rstrip("/\\") for p in BROAD_PATHS}  # compare without trailing separators
+
+
+def check_broad_paths(path, text, name, cfg):
+    args = cfg.get("args") or []
+    if not isinstance(args, list):
+        return []
+    out = []
+    for a in args:
+        if isinstance(a, str) and a and a.rstrip("/\\") in _BROAD:
+            out.append(_finding("mcp/broad-filesystem", "high", path, text, _index_of(text, json.dumps(a)),
+                                f"Server '{name}' is given access to '{a}'; scope it to the project", a))
+    return out
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -179,6 +196,7 @@ def scan_mcp_config(path, text):
         return findings + [Finding("mcp/invalid-json", "low", path, 1, "Could not parse MCP config")]
     for name, cfg in iter_servers(data):
         findings.extend(check_unpinned(path, text, name, cfg))
+        findings.extend(check_broad_paths(path, text, name, cfg))
         env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):

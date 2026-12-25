@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- `AS303` mcp/broad-filesystem: MCP servers given `/`, `~`, `$HOME` or similar
 - `AS302` mcp/unpinned-package: `npx` MCP servers without a pinned version
 - Scans `CLAUDE.local.md`, `.windsurfrules`, `.clinerules`, `claude_desktop_config.json`, and VS Code `servers` MCP configs
 - `AS102` hidden-comment: HTML comments, invisible when rendered, that address an agent or run a command
