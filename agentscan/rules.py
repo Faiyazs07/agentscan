@@ -136,9 +136,10 @@ def iter_servers(data):
             yield name, cfg if isinstance(cfg, dict) else {}
 
 
-def _index_of(text, needle, default=0):
-    i = text.find(needle)
-    return i if i >= 0 else default
+def _index_of(text, needle, start=0):
+    """Offset of needle at or after start; falls back to start so findings stay near their server."""
+    i = text.find(needle, start)
+    return i if i >= 0 else start
 
 
 def _package_arg(args):
@@ -158,14 +159,14 @@ def _is_pinned_npm(spec):
     return version not in ("", "latest", "next", "*", "x")
 
 
-def check_unpinned(path, text, name, cfg):
+def check_unpinned(path, text, name, cfg, start=0):
     cmd = str(cfg.get("command", "")).rsplit("/", 1)[-1]
     args = cfg.get("args") or []
     if cmd != "npx" or not isinstance(args, list):
         return []
     pkg = _package_arg(args)
     if pkg and not _is_pinned_npm(pkg):
-        return [_finding("mcp/unpinned-package", "medium", path, text, _index_of(text, pkg),
+        return [_finding("mcp/unpinned-package", "medium", path, text, _index_of(text, pkg, start),
                          f"Server '{name}' runs '{pkg}' without a version; each start installs whatever is latest",
                          pkg)]
     return []
@@ -176,14 +177,15 @@ BROAD_PATHS = {"/", "~", "$HOME", "${HOME}", "/home", "/Users", "/root", "C:\\",
 _BROAD = {p.rstrip("/\\") for p in BROAD_PATHS}  # compare without trailing separators
 
 
-def check_broad_paths(path, text, name, cfg):
+def check_broad_paths(path, text, name, cfg, start=0):
     args = cfg.get("args") or []
     if not isinstance(args, list):
         return []
     out = []
     for a in args:
         if isinstance(a, str) and a and a.rstrip("/\\") in _BROAD:
-            out.append(_finding("mcp/broad-filesystem", "high", path, text, _index_of(text, json.dumps(a)),
+            at = _index_of(text, json.dumps(a), start)
+            out.append(_finding("mcp/broad-filesystem", "high", path, text, at,
                                 f"Server '{name}' is given access to '{a}'; scope it to the project", a))
     return out
 
@@ -191,13 +193,13 @@ def check_broad_paths(path, text, name, cfg):
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
-def check_transport(path, text, name, cfg):
+def check_transport(path, text, name, cfg, start=0):
     url = cfg.get("url")
     if not isinstance(url, str) or not url.lower().startswith("http://"):
         return []
     if (urlsplit(url).hostname or "") in LOOPBACK_HOSTS:
         return []
-    return [_finding("mcp/insecure-transport", "medium", path, text, _index_of(text, url),
+    return [_finding("mcp/insecure-transport", "medium", path, text, _index_of(text, url, start),
                      f"Server '{name}' is reached over plain HTTP; tokens and tool output travel unencrypted", url)]
 
 
@@ -217,12 +219,12 @@ def _docker_escapes(args):
             yield a
 
 
-def check_privileged_container(path, text, name, cfg):
+def check_privileged_container(path, text, name, cfg, start=0):
     cmd = str(cfg.get("command", "")).rsplit("/", 1)[-1]
     args = cfg.get("args") or []
     if cmd not in ("docker", "podman") or not isinstance(args, list):
         return []
-    return [_finding("mcp/privileged-container", "high", path, text, _index_of(text, opt.split()[0]),
+    return [_finding("mcp/privileged-container", "high", path, text, _index_of(text, opt.split()[0], start),
                      f"Server '{name}' runs a container with '{opt}', which gives it the host", opt)
             for opt in _docker_escapes(args)]
 
@@ -234,15 +236,19 @@ def scan_mcp_config(path, text):
         data = json.loads(text)
     except ValueError:
         return findings + [Finding("mcp/invalid-json", "low", path, 1, "Could not parse MCP config")]
+    cursor = 0
     for name, cfg in iter_servers(data):
-        findings.extend(check_unpinned(path, text, name, cfg))
-        findings.extend(check_broad_paths(path, text, name, cfg))
-        findings.extend(check_transport(path, text, name, cfg))
-        findings.extend(check_privileged_container(path, text, name, cfg))
+        # Servers appear in file order, so search for each one after the previous.
+        start = cursor = _index_of(text, json.dumps(name), cursor)
+        findings.extend(check_unpinned(path, text, name, cfg, start))
+        findings.extend(check_broad_paths(path, text, name, cfg, start))
+        findings.extend(check_transport(path, text, name, cfg, start))
+        findings.extend(check_privileged_container(path, text, name, cfg, start))
         env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):
-                findings.append(_finding("mcp/inline-secret", "high", path, text, _index_of(text, key),
+                at = _index_of(text, json.dumps(key), start)
+                findings.append(_finding("mcp/inline-secret", "high", path, text, at,
                                          f"Server '{name}' sets {key} inline; use an environment variable reference",
                                          f"{key}={mask_secret(value)}"))
     return findings

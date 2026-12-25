@@ -65,3 +65,20 @@ def test_flags_privileged_docker_servers():
 def test_plain_docker_server_is_fine():
     cfg = {"d": {"command": "docker", "args": ["run", "-i", "--rm", "-v", "./data:/data", "ghcr.io/x/mcp:1.0"]}}
     assert mcp_rules(cfg) == []
+
+
+def test_each_server_finding_points_at_its_own_server():
+    servers = {"a": {"command": "npx", "args": ["-y", "pkg", "/"], "env": {"API_KEY": "v1"}},
+               "b": {"command": "npx", "args": ["-y", "pkg", "/"], "env": {"API_KEY": "v2"}}}
+    text = json.dumps({"mcpServers": servers}, indent=2)
+    findings = scan_mcp_config(".mcp.json", text)
+    lines = text.splitlines()
+    for f in findings:
+        server = "a" if f.message.find("'a'") >= 0 else "b"
+        start = next(i for i, ln in enumerate(lines, 1) if ln.strip().startswith(f'"{server}"'))
+        end = start + 12
+        assert start <= f.line <= end, (f.rule, server, f.line)
+    by_rule = {}
+    for f in findings:
+        by_rule.setdefault(f.rule, set()).add(f.line)
+    assert all(len(v) == 2 for v in by_rule.values()), by_rule
