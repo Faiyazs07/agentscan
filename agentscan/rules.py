@@ -2,6 +2,7 @@
 import json
 import re
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from .mask import mask_secret
 from .registry import BY_NAME
@@ -191,7 +192,6 @@ LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
 def check_transport(path, text, name, cfg):
-    from urllib.parse import urlsplit
     url = cfg.get("url")
     if not isinstance(url, str) or not url.lower().startswith("http://"):
         return []
