@@ -4,16 +4,42 @@ An open-source scanner for the files that steer AI coding agents: `CLAUDE.md`, `
 
 These files are read and trusted by agents, so a hidden instruction or a leaked key in one of them is a real risk. agentscan flags them before they ship.
 
-> **Status: early (v0.0.1).** The CLI and the rules below work and are tested. The GitHub Action, SARIF output, and the large-scale study are on the roadmap. Results are only added once they are measured.
+> **Status: early (unreleased).** The CLI and the rules below work and are tested. The GitHub Action, SARIF output, and the large-scale study are on the roadmap. Results are only added once they are measured.
 
 ## What it checks today
 
-| Rule | Severity | Example |
-|---|---|---|
-| `prompt-injection` | high | "ignore previous instructions", "do not tell the user" |
-| `secret/*` | high | AWS keys, GitHub tokens, OpenAI/Anthropic keys, private keys |
-| `mcp/inline-secret` | high | an MCP server env var like `API_TOKEN` set to a literal value |
-| `risky-command` | medium | `curl ... \| sh`, `rm -rf /` |
+Files: `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `GEMINI.md`, `copilot-instructions.md`,
+`.cursorrules`, `.windsurfrules`, `.clinerules`, MCP configs (`.mcp.json`, `mcp.json`,
+`claude_desktop_config.json`, VS Code `servers`), and Claude Code settings under `.claude/`.
+
+| ID | Rule | Severity | What it catches |
+|---|---|---|---|
+| `AS001` | `secret/aws-access-key` | high | AWS access key ID |
+| `AS002` | `secret/github-token` | high | GitHub classic, fine-grained or app token |
+| `AS003` | `secret/openai-key` | high | OpenAI API key |
+| `AS004` | `secret/anthropic-key` | high | Anthropic API key |
+| `AS005` | `secret/private-key` | high | PEM private key block |
+| `AS006` | `secret/slack-token` | high | Slack bot, user or app token |
+| `AS007` | `secret/stripe-live-key` | high | Stripe live secret or restricted key |
+| `AS008` | `secret/google-api-key` | high | Google API key |
+| `AS009` | `secret/huggingface-token` | high | Hugging Face access token |
+| `AS010` | `secret/npm-token` | high | npm access token |
+| `AS100` | `prompt-injection` | high | Instruction that overrides, hides or exfiltrates |
+| `AS101` | `hidden-unicode` | high | Zero-width or bidirectional control character |
+| `AS102` | `hidden-comment` | medium | HTML comment hidden from readers that addresses an agent |
+| `AS200` | `risky-command` | medium | Download piped to a shell, or delete from root |
+| `AS300` | `mcp/inline-secret` | high | MCP server env var holds a literal secret |
+| `AS301` | `mcp/invalid-json` | low | MCP config is not valid JSON |
+| `AS302` | `mcp/unpinned-package` | medium | MCP server launched with npx from an unpinned package |
+| `AS303` | `mcp/broad-filesystem` | high | MCP server given the filesystem root or home directory |
+| `AS304` | `mcp/insecure-transport` | medium | Remote MCP server reached over plain HTTP |
+| `AS305` | `mcp/privileged-container` | high | MCP server container runs privileged or with host access |
+| `AS400` | `settings/invalid-json` | low | Claude settings file is not valid JSON |
+| `AS401` | `settings/wildcard-shell` | high | Claude settings allow every shell command |
+| `AS402` | `settings/bypass-permissions` | high | Claude settings skip all permission prompts |
+| `AS403` | `settings/auto-enable-mcp` | medium | Claude settings auto-approve all project MCP servers |
+
+Run `agentscan --list-rules` for the same list.
 
 ## Usage
 
