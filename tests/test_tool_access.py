@@ -25,3 +25,8 @@ def test_pinned_npx_package_is_fine():
 
 def test_non_npx_commands_are_not_checked_for_pinning():
     assert mcp_rules({"x": {"command": "node", "args": ["server.js"]}}) == []
+
+
+def test_latest_and_next_tags_count_as_unpinned():
+    for spec in ["some-mcp-server@latest", "@scope/server@next", "server@*"]:
+        assert mcp_rules({"x": {"command": "npx", "args": ["-y", spec]}}) == ["mcp/unpinned-package"], spec

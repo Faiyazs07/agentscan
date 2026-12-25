@@ -150,7 +150,11 @@ def _package_arg(args):
 
 def _is_pinned_npm(spec):
     # "@scope/name@1.2.3" or "name@1.2.3"; a leading @ is the scope, not a version.
-    return "@" in spec.lstrip("@")
+    bare = spec.lstrip("@")
+    if "@" not in bare:
+        return False
+    version = bare.rsplit("@", 1)[1]
+    return version not in ("", "latest", "next", "*", "x")
 
 
 def check_unpinned(path, text, name, cfg):
