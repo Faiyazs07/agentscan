@@ -123,6 +123,22 @@ def _is_inline_secret(key, value):
     return isinstance(value, str) and bool(value) and not value.startswith("${") and bool(SECRET_ENV_NAME.search(key))
 
 
+def iter_servers(data):
+    """Yield (name, config) for every MCP server in a parsed config."""
+    if not isinstance(data, dict):
+        return
+    servers = data.get("mcpServers")
+    if not isinstance(servers, dict):
+        return
+    for name, cfg in servers.items():
+        yield name, cfg if isinstance(cfg, dict) else {}
+
+
+def _index_of(text, needle, default=0):
+    i = text.find(needle)
+    return i if i >= 0 else default
+
+
 def scan_mcp_config(path, text):
     """Checks an MCP JSON config for inline secrets in env blocks."""
     findings = scan_text(path, text)
@@ -130,12 +146,11 @@ def scan_mcp_config(path, text):
         data = json.loads(text)
     except ValueError:
         return findings + [Finding("mcp/invalid-json", "low", path, 1, "Could not parse MCP config")]
-    servers = data.get("mcpServers", {}) if isinstance(data, dict) else {}
-    for name, cfg in servers.items():
-        env = (cfg or {}).get("env", {}) or {}
+    for name, cfg in iter_servers(data):
+        env = cfg.get("env") or {}
         for key, value in env.items():
             if _is_inline_secret(key, value):
-                findings.append(_finding("mcp/inline-secret", "high", path, text, max(text.find(key), 0),
+                findings.append(_finding("mcp/inline-secret", "high", path, text, _index_of(text, key),
                                          f"Server '{name}' sets {key} inline; use an environment variable reference",
                                          f"{key}={mask_secret(value)}"))
     return findings

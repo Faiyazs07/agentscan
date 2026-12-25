@@ -65,3 +65,8 @@ def test_column_on_first_line():
 def test_anthropic_key_is_not_also_reported_as_openai():
     f = scan_text("CLAUDE.md", "key: sk-ant-" + "a" * 30)
     assert [x.rule for x in f] == ["secret/anthropic-key"]
+
+
+def test_mcp_config_tolerates_odd_shapes():
+    for cfg in ["[]", '{"mcpServers": []}', '{"mcpServers": {"a": null}}', '{"mcpServers": {"a": {"env": null}}}']:
+        assert scan_mcp_config(".mcp.json", cfg) == [], cfg
