@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- Study pipeline (`study/`): corpus of 1,538 public repositories, anonymised findings, seeded review sample, Wilson precision, real-repository timing
+- `SECURITY.md` and a private disclosure template
 - Reusable GitHub Action with SARIF upload to code scanning, self-tested in CI
 - `--fail-on high|medium|low|never` to choose which severity fails the run
 - `--format sarif` (SARIF 2.1.0, validated against the official schema) and `-o/--output FILE`
@@ -39,6 +41,8 @@ All notable changes are listed here. The format follows
 - Output order is sorted and deterministic
 
 ### Fixed
+- MCP findings for repeated packages, paths or env keys pointed at the first server's line
+- A list under `mcpServers` crashed the scanner
 - Anthropic keys were reported twice (also matched the OpenAI pattern)
 - An unreadable file is skipped with a warning instead of aborting the scan
 
