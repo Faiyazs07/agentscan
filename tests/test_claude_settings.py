@@ -38,3 +38,13 @@ def test_scoped_shell_permissions_are_fine():
 
 def test_deny_list_is_not_flagged():
     assert settings_rules({"permissions": {"deny": ["Bash(*)"]}}) == []
+
+
+def test_flags_interpreter_wildcards_equivalent_to_any_command():
+    for rule in ["Bash(bash:*)", "Bash(sh:*)", "Bash(python:*)", "Bash(python3:*)", "Bash(node:*)",
+                 "Bash(sudo:*)", "Bash(eval:*)", "Bash(xargs:*)", "Bash(env:*)"]:
+        assert settings_rules({"permissions": {"allow": [rule]}}) == ["settings/wildcard-shell"], rule
+
+
+def test_specific_interpreter_scripts_are_fine():
+    assert settings_rules({"permissions": {"allow": ["Bash(python scripts/check.py)", "Bash(node build.js)"]}}) == []

@@ -5,6 +5,9 @@ from .rules import Finding, _finding, _index_of, scan_text
 
 SETTINGS_NAMES = {"settings.json", "settings.local.json"}
 UNRESTRICTED_SHELL = {"Bash", "Bash(*)", "Bash(*:*)", "Bash(:*)"}
+# A wildcard on any of these programs can run arbitrary code, so it is as broad as Bash(*).
+INTERPRETERS = {"bash", "sh", "zsh", "python", "python3", "node", "deno", "ruby", "perl", "php",
+                "sudo", "eval", "exec", "xargs", "env", "npx", "uvx"}
 
 
 def is_settings_file(path):
@@ -29,10 +32,19 @@ def _allow_list(data):
     return [a for a in allow if isinstance(a, str)] if isinstance(allow, list) else []
 
 
+def _is_unrestricted(entry):
+    compact = entry.replace(" ", "")
+    if compact in UNRESTRICTED_SHELL:
+        return True
+    if compact.startswith("Bash(") and compact.endswith(":*)"):
+        return compact[len("Bash("):-len(":*)")] in INTERPRETERS
+    return False
+
+
 def check_allow_list(path, text, allow):
     out = []
     for entry in allow:
-        if entry.replace(" ", "") in UNRESTRICTED_SHELL:
+        if _is_unrestricted(entry):
             out.append(_finding("settings/wildcard-shell", "high", path, text, _index_of(text, f'"{entry}"'),
                                 "Allows the agent to run any shell command without asking", entry))
     return out
