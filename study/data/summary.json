@@ -1,0 +1,51 @@
+{
+  "agentscan_version": "0.0.1",
+  "repos_in_corpus": 1538,
+  "repos_scanned": 1538,
+  "files_in_corpus": 1595,
+  "files_scanned": 1595,
+  "files_missing": 0,
+  "findings": 224,
+  "repos_with_findings": 95,
+  "by_rule": {
+    "AS100 prompt-injection": 4,
+    "AS101 hidden-unicode": 15,
+    "AS102 hidden-comment": 30,
+    "AS200 risky-command": 6,
+    "AS300 mcp/inline-secret": 5,
+    "AS301 mcp/invalid-json": 3,
+    "AS302 mcp/unpinned-package": 130,
+    "AS400 settings/invalid-json": 2,
+    "AS401 settings/wildcard-shell": 24,
+    "AS402 settings/bypass-permissions": 1,
+    "AS403 settings/auto-enable-mcp": 4
+  },
+  "by_severity": {
+    "high": 49,
+    "low": 5,
+    "medium": 170
+  },
+  "by_file_type": {
+    ".claude/settings.json": 37,
+    ".cursorrules": 2,
+    ".mcp.json": 138,
+    "AGENTS.md": 5,
+    "CLAUDE.md": 25,
+    "GEMINI.md": 3,
+    "copilot-instructions.md": 14
+  },
+  "repos_by_rule": {
+    "AS100": 4,
+    "AS101": 1,
+    "AS102": 22,
+    "AS200": 2,
+    "AS300": 1,
+    "AS301": 3,
+    "AS302": 43,
+    "AS400": 2,
+    "AS401": 16,
+    "AS402": 1,
+    "AS403": 4
+  },
+  "scan_seconds_all_files": 0.406
+}
