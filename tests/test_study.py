@@ -71,10 +71,10 @@ def test_precision_end_to_end(tmp_path):
         "a,r,CLAUDE.md,AS100,prompt-injection,high,1,x\n"
         "b,r,CLAUDE.md,AS100,prompt-injection,high,2,x\n"
         "c,r,.mcp.json,AS302,mcp/unpinned-package,medium,3,x\n")
-    (tmp_path / "labels.csv").write_text("finding_id,label,note\na,tp,\nb,fp,quoted in docs\nc,tp,\n")
+    (tmp_path / "labels.csv").write_text("finding_id,label,note\na,tp,\nb,fp,quoted in docs\nc,tp,\nd,skip,unsure\n")
     precision.main(["--data", str(tmp_path)])
     out = json.loads((tmp_path / "precision.json").read_text())
-    assert out["overall"]["tp"] == 2 and out["overall"]["fp"] == 1
+    assert out["overall"]["tp"] == 2 and out["overall"]["fp"] == 1 and out["overall"]["skipped"] == 1
     assert out["per_rule"]["AS100 prompt-injection"]["precision"] == 0.5
 
 

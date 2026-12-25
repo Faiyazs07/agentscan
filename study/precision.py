@@ -39,7 +39,9 @@ def main(argv=None):
     ap.add_argument("--data", type=Path, default=DATA)
     args = ap.parse_args(argv)
     findings = {r["finding_id"]: r for r in csv.DictReader((args.data / "findings.csv").open())}
-    labels = [r for r in csv.DictReader((args.data / "labels.csv").open()) if r["label"] in ("tp", "fp")]
+    all_labels = list(csv.DictReader((args.data / "labels.csv").open()))
+    labels = [r for r in all_labels if r["label"] in ("tp", "fp")]
+    skipped = sum(1 for r in all_labels if r["label"] == "skip")
     overall = [0, 0]
     per_rule = defaultdict(lambda: [0, 0])
     for lab in labels:
@@ -47,11 +49,12 @@ def main(argv=None):
         i = 0 if lab["label"] == "tp" else 1
         overall[i] += 1
         per_rule[f"{f['rule_id']} {f['rule']}"][i] += 1
-    result = {"overall": summarise(*overall),
+    result = {"overall": {**summarise(*overall), "skipped": skipped},
               "per_rule": {k: summarise(*v) for k, v in sorted(per_rule.items())}}
     (args.data / "precision.json").write_text(json.dumps(result, indent=2) + "\n")
     o = result["overall"]
-    print(f"precision {o['precision']:.1%} ({o['tp']}/{o['n']}), 95% CI {o['ci95_low']:.1%}–{o['ci95_high']:.1%}")
+    print(f"precision {o['precision']:.1%} ({o['tp']}/{o['n']}), "
+          f"95% CI {o['ci95_low']:.1%}–{o['ci95_high']:.1%}, {skipped} skipped")
 
 
 if __name__ == "__main__":
