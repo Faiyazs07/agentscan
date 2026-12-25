@@ -25,3 +25,16 @@ def test_invalid_settings_json_is_reported(tmp_path):
 
 def test_empty_settings_are_clean():
     assert settings_rules({}) == []
+
+
+def test_flags_unrestricted_shell_permission():
+    for rule in ["Bash", "Bash(*)", "Bash(*:*)", "Bash(:*)"]:
+        assert settings_rules({"permissions": {"allow": [rule]}}) == ["settings/wildcard-shell"], rule
+
+
+def test_scoped_shell_permissions_are_fine():
+    assert settings_rules({"permissions": {"allow": ["Bash(npm run test:*)", "Bash(git status)", "Read"]}}) == []
+
+
+def test_deny_list_is_not_flagged():
+    assert settings_rules({"permissions": {"deny": ["Bash(*)"]}}) == []
