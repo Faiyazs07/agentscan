@@ -48,3 +48,12 @@ def test_flags_interpreter_wildcards_equivalent_to_any_command():
 
 def test_specific_interpreter_scripts_are_fine():
     assert settings_rules({"permissions": {"allow": ["Bash(python scripts/check.py)", "Bash(node build.js)"]}}) == []
+
+
+def test_flags_bypass_permissions_mode():
+    assert settings_rules({"permissions": {"defaultMode": "bypassPermissions"}}) == ["settings/bypass-permissions"]
+
+
+def test_other_modes_are_fine():
+    for mode in ["default", "acceptEdits", "plan"]:
+        assert settings_rules({"permissions": {"defaultMode": mode}}) == [], mode

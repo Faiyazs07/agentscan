@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- `AS402` settings/bypass-permissions: `defaultMode: bypassPermissions` committed to a repo
 - `AS401` settings/wildcard-shell: `Bash` / `Bash(*)` in the Claude allow list
 - Scans Claude Code settings (`.claude/settings.json`, `.claude/settings.local.json`)
 - `AS305` mcp/privileged-container: `--privileged`, host network/PID/IPC, `/` or Docker socket mounts

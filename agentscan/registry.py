@@ -36,6 +36,7 @@ RULES = [
     Rule("AS305", "mcp/privileged-container", "high", "MCP server container runs privileged or with host access"),
     Rule("AS400", "settings/invalid-json", "low", "Claude settings file is not valid JSON"),
     Rule("AS401", "settings/wildcard-shell", "high", "Claude settings allow every shell command"),
+    Rule("AS402", "settings/bypass-permissions", "high", "Claude settings skip all permission prompts"),
 ]
 
 BY_NAME = {r.name: r for r in RULES}

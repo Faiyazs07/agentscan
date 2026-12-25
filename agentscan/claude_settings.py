@@ -23,6 +23,7 @@ def scan_claude_settings(path, text):
     if not isinstance(data, dict):
         return findings
     findings.extend(check_allow_list(path, text, _allow_list(data)))
+    findings.extend(check_default_mode(path, text, data))
     return findings
 
 
@@ -39,6 +40,14 @@ def _is_unrestricted(entry):
     if compact.startswith("Bash(") and compact.endswith(":*)"):
         return compact[len("Bash("):-len(":*)")] in INTERPRETERS
     return False
+
+
+def check_default_mode(path, text, data):
+    perms = data.get("permissions")
+    if isinstance(perms, dict) and perms.get("defaultMode") == "bypassPermissions":
+        return [_finding("settings/bypass-permissions", "high", path, text, _index_of(text, "bypassPermissions"),
+                         "Every tool call runs without asking, for anyone who opens this repo", "bypassPermissions")]
+    return []
 
 
 def check_allow_list(path, text, allow):
