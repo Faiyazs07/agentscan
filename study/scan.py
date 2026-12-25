@@ -90,6 +90,9 @@ def main(argv=None):
                             "snippet": f.snippet[:120], "blob_sha": row["blob_sha"]})
     elapsed = time.perf_counter() - t0
 
+    dupes = len(public) - len({r["finding_id"] for r in public})
+    if dupes:
+        sys.exit(f"{dupes} findings share an ID (same file, line, column and rule); fix locations before publishing")
     public.sort(key=lambda r: r["finding_id"])
     private.sort(key=lambda r: r["finding_id"])
     with (data / "findings.csv").open("w", newline="") as fh:
