@@ -36,6 +36,11 @@ def scanned_by_agentscan(path):
     return p.name in INSTRUCTION_FILES or p.name in MCP_FILES or is_settings_file(p)
 
 
+def query_order():
+    """Size-major order: every file type gets a page before any type gets a second one."""
+    return [f"{f} {s}" for s in SIZES for f in FILES]
+
+
 def search(query, page, retries=6):
     for attempt in range(retries):
         r = subprocess.run(["gh", "api", "-X", "GET", "search/code", "-f", f"q={query}",
@@ -60,7 +65,7 @@ def main(argv=None):
     ap.add_argument("--delay", type=float, default=6.5, help="seconds between searches (limit is 10/min)")
     args = ap.parse_args(argv)
 
-    queries = [f"{f} {s}" for f in FILES for s in SIZES]
+    queries = query_order()
     rows, seen, repos = [], set(), set()
     exhausted = set()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

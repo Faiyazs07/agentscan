@@ -85,3 +85,9 @@ def test_collector_keeps_only_files_agentscan_scans():
     assert collect.scanned_by_agentscan(".claude/settings.json")
     for p in [".mcp.json.template", ".mcp.json.bak", "docs/SUBAGENTS.md", "config/settings.json"]:
         assert not collect.scanned_by_agentscan(p), p
+
+
+def test_collector_visits_every_file_type_first():
+    import collect
+    first = [q.split(" size:")[0] for q in collect.query_order()[:len(collect.FILES)]]
+    assert first == collect.FILES
