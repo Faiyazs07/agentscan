@@ -1,0 +1,67 @@
+name: agentscan
+description: Scan AI agent instruction files and MCP configs for prompt injection, leaked secrets and unsafe tool access
+author: Faiyaz Sayed
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  path:
+    description: Directory or file to scan
+    default: "."
+  fail-on:
+    description: Fail the step on findings at or above this severity (high, medium, low, never)
+    default: high
+  sarif-file:
+    description: Where to write the SARIF report
+    default: agentscan.sarif
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning (needs `security-events write` permission)
+    default: "false"
+  python-version:
+    description: Python version used to run agentscan
+    default: "3.12"
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF report
+    value: ${{ inputs.sarif-file }}
+  exit-code:
+    description: agentscan exit code (0 clean, 1 findings at or above fail-on)
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install agentscan
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        set +e
+        agentscan "$SCAN_PATH" --fail-on "$FAIL_ON"
+        code=$?
+        agentscan "$SCAN_PATH" --format sarif -o "$SARIF_FILE" --fail-on never
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Upload to code scanning
+      if: ${{ inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: agentscan
+
+    - name: Enforce fail-on
+      shell: bash
+      run: exit ${{ steps.scan.outputs.exit-code }}
